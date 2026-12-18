@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier d’invitations</title>
+<script src="themes.js"></script>
 <meta name="claude:search" content="A wedding and celebration invitation studio in French, English and Arabic. Pick an occasion and colours, fill in names, date and venue while a live preview of an animated envelope invitation updates, then get a link to send to guests on WhatsApp. Like an online e-invitation or digital faire-part maker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,7 +51,17 @@ h3{font:500 12px "Cinzel",serif;letter-spacing:.2em;color:var(--gold);margin:26p
 .chip{min-height:44px;padding:0 18px;background:transparent;border:1px solid var(--line);cursor:pointer;font-size:18px;transition:border-color .2s,background .2s}
 .chip:hover{border-color:var(--gold)}
 .chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--card)}
-.pals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sty{background:none;border:1px solid var(--line);padding:8px 8px 6px;cursor:pointer;display:grid;gap:6px;justify-items:center}
+.sty[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.sty .th{width:100%;aspect-ratio:480/672;position:relative;overflow:hidden;background:var(--paper);box-shadow:0 6px 14px -6px rgba(60,55,35,.35)}
+.sty .th iframe{position:absolute;left:0;top:0;width:480px;height:672px;border:0;transform-origin:0 0;pointer-events:none}
+.sty span{font-size:17px}
+.pals{display:flex;flex-wrap:wrap;gap:10px 14px}
+.pal{background:none;border:0;padding:4px;cursor:pointer;display:grid;gap:6px;justify-items:center;width:84px}
+.pal i{width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 1px var(--line);display:block}
+.pal[aria-pressed=true] i{box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--gold)}
+.pal span{font-size:15px;line-height:1.2;text-align:center}
 .pal{background:none;border:1px solid var(--line);padding:10px 10px 8px;cursor:pointer;display:grid;gap:8px;justify-items:center}
 .pal[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .pal .mini{width:100%;aspect-ratio:5/7;position:relative;box-shadow:0 6px 14px -6px rgba(60,55,35,.35)}
@@ -121,9 +132,11 @@ button:focus-visible,.btn:focus-visible{outline:2px solid var(--green);outline-o
 
 <div class="step" id="step1">
 <h2 id="t-h1">Votre style</h2>
-<p class="lead" id="t-l1">Choisissez l’occasion et les couleurs. Le texte d’exemple s’adapte, vous le personnaliserez ensuite.</p>
+<p class="lead" id="t-l1">Choisissez l’occasion, le style et les couleurs. Le texte d’exemple s’adapte, vous le personnaliserez ensuite.</p>
 <h3 id="t-occ">Occasion</h3>
 <div class="chips" id="kinds"></div>
+<h3 id="t-sty">Style</h3>
+<div class="styles" id="styles"></div>
 <h3 id="t-col">Couleurs</h3>
 <div class="pals" id="pals"></div>
 <div class="nav"><span></span><button class="btn solid" type="button" data-go="2" id="n1">Continuer</button></div>
@@ -190,7 +203,7 @@ const FIELDS=['bless','top','n1','join','n2','line','date','hour','time','venue'
 const BISM='بسم الله الرحمن الرحيم';
 const UI={
  fr:{brand:'Atelier',brand2:'invitations',title:'Atelier d’invitations',play:'Voir l’ouverture',live:'Aperçu en direct de votre invitation',s1:'Style',s2:'Détails',s3:'Partager',
-  h1:'Votre style',l1:'Choisissez l’occasion et les couleurs. Le texte d’exemple s’adapte, vous le personnaliserez ensuite.',occ:'Occasion',col:'Couleurs',next:'Continuer',back:'Retour',
+  h1:'Votre style',sty:'Style',l1:'Choisissez l’occasion, le style et les couleurs. Le texte d’exemple s’adapte, vous le personnaliserez ensuite.',occ:'Occasion',col:'Couleurs',next:'Continuer',back:'Retour',
   h2:'Vos détails',l2:'Tout ce que vous écrivez apparaît aussitôt sur l’invitation. Laissez un champ vide pour le masquer.',g1:'Les noms',g2:'Les mots',g3:'La date',g4:'Le lieu',g5:'Réponses et musique',
   n1:'Premier prénom',join:'Entre',n2:'Second prénom',bless:'Bénédiction en haut',top:'Phrase d’ouverture',line:'Phrase d’invitation',note:'Note ou doua',date:'Date',hour:'Heure de début',time:'Comment l’heure est écrite',venue:'Lieu',addr:'Adresse',wa:'Numéro WhatsApp pour les réponses',rsvp:'Phrase de réponse',music:'Musique à l’ouverture de l’enveloppe',
   h3:'Prête à envoyer',l3:'Voici le lien de votre invitation. Envoyez-le à vos invités par WhatsApp, SMS ou e-mail.',cp:'Copier le lien',copied:'Lien copié.',wa2:'Envoyer sur WhatsApp',op:'Ouvrir',edit:'Modifier',reset:'Recommencer',close:'Fermer',
@@ -199,7 +212,7 @@ const UI={
   kinds:{wedding:'Mariage',engagement:'Fiançailles',henna:'Soirée henné',birthday:'Anniversaire',baby:'Baby shower'},pals:['Ivoire','Rose poudré','Nuit'],
   hourTxt:(h,m)=>'à partir de '+h+' h'+(m?' '+String(m).padStart(2,'0'):'')},
  en:{brand:'Atelier',brand2:'invitations',title:'Invitation atelier',play:'Watch it open',live:'Live preview of your invitation',s1:'Style',s2:'Details',s3:'Share',
-  h1:'Your style',l1:'Choose the occasion and colours. The sample text adapts, and you can make it yours next.',occ:'Occasion',col:'Colours',next:'Continue',back:'Back',
+  h1:'Your style',sty:'Style',l1:'Choose the occasion, style and colours. The sample text adapts, and you can make it yours next.',occ:'Occasion',col:'Colours',next:'Continue',back:'Back',
   h2:'Your details',l2:'Everything you type appears on the invitation right away. Leave a field empty to hide it.',g1:'The names',g2:'The words',g3:'The date',g4:'The place',g5:'Replies and music',
   n1:'First name',join:'Between',n2:'Second name',bless:'Blessing at the top',top:'Opening line',line:'Invitation line',note:'Note or prayer',date:'Date',hour:'Start time',time:'How the time is written',venue:'Venue',addr:'Address',wa:'WhatsApp number for replies',rsvp:'Reply line',music:'Music when the envelope opens',
   h3:'Ready to send',l3:'Here is the link to your invitation. Send it to your guests on WhatsApp, by text or by email.',cp:'Copy link',copied:'Link copied.',wa2:'Send on WhatsApp',op:'Open',edit:'Edit',reset:'Start over',close:'Close',
@@ -208,7 +221,7 @@ const UI={
   kinds:{wedding:'Wedding',engagement:'Engagement',henna:'Henna night',birthday:'Birthday',baby:'Baby shower'},pals:['Ivory','Powder rose','Night'],
   hourTxt:(h,m)=>'from '+((h%12)||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' am':' pm')},
  ar:{brand:'أتولييه',brand2:'الدعوات',title:'أتولييه الدعوات',play:'شاهدوا فتح الظرف',live:'معاينة مباشرة لدعوتكم',s1:'الأسلوب',s2:'التفاصيل',s3:'المشاركة',
-  h1:'أسلوبكم',l1:'اختاروا المناسبة والألوان. يتغير النص المثال تلقائيًا، وستعدلونه في الخطوة التالية.',occ:'المناسبة',col:'الألوان',next:'متابعة',back:'رجوع',
+  h1:'أسلوبكم',sty:'الطراز',l1:'اختاروا المناسبة والطراز والألوان. يتغير النص المثال تلقائيًا، وستعدلونه في الخطوة التالية.',occ:'المناسبة',col:'الألوان',next:'متابعة',back:'رجوع',
   h2:'تفاصيلكم',l2:'كل ما تكتبونه يظهر فورًا على الدعوة. اتركوا أي خانة فارغة لإخفائها.',g1:'الأسماء',g2:'النصوص',g3:'التاريخ',g4:'المكان',g5:'الردود والموسيقى',
   n1:'الاسم الأول',join:'بين',n2:'الاسم الثاني',bless:'البسملة أو الدعاء في الأعلى',top:'جملة الافتتاح',line:'نص الدعوة',note:'ملاحظة أو دعاء',date:'التاريخ',hour:'ساعة البداية',time:'كيف يُكتب الوقت',venue:'المكان',addr:'العنوان',wa:'رقم واتساب لتلقي الردود',rsvp:'جملة تأكيد الحضور',music:'موسيقى عند فتح الظرف',
   h3:'جاهزة للإرسال',l3:'هذا رابط دعوتكم. أرسلوه لضيوفكم عبر واتساب أو الرسائل أو البريد.',cp:'نسخ الرابط',copied:'تم نسخ الرابط.',wa2:'إرسال عبر واتساب',op:'فتح',edit:'تعديل',reset:'البدء من جديد',close:'إغلاق',
@@ -239,21 +252,22 @@ const S={
   birthday:{bless:'',top:'أنتم مدعوون للاحتفال',n1:'بعيد ميلاد ليلى الثلاثين',join:'',n2:'',line:'سهرة مع الأصدقاء والموسيقى والطعام الطيب',time:'ابتداءً من الساعة 20:00',venue:'سطح الحديقة',addr:'3 ساحة الحرية، الرباط',note:'ارتدوا ألوانًا مبهجة',rsvp:'يرجى الرد قبل 1 أبريل'},
   baby:{bless:'',top:'مولود جديد في الطريق',n1:'حفل استقبال المولود',join:'',n2:'لمايا',line:'انضموا إلينا لعصرية شاي وحلويات',time:'ابتداءً من الساعة 15:00',venue:'مقهى الورود',addr:'14 زنقة الزنابق، طنجة',note:'',rsvp:'يرجى الرد قبل 30 أبريل'}}
 };
-const PALS=[{bg:'#fbf8f1',g:'#a88a55',t:'#3e4a34'},{bg:'#fbf1ed',g:'#ad8155',t:'#5b3a3a'},{bg:'#1f2a22',g:'#d2b26e',t:'#f1e8d2'}];
+const TH=window.THEMES,IDS=window.THEME_IDS;
 
 /* state */
 const KEY='atelier-invitations-v1';
 function guess(){const l=(navigator.language||'fr').slice(0,2);return UI[l]?l:'fr'}
-function sample(kind,lang){const o={kind,lang,pal:0,date:DATES[kind],hour:HOURS[kind],wa:'',music:true,step:1};Object.assign(o,S[lang][kind]);return o}
+function sample(kind,lang){const o={kind,lang,style:'jardin',pal:0,date:DATES[kind],hour:HOURS[kind],wa:'',music:true,step:1};Object.assign(o,S[lang][kind]);return o}
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||!st.kind||!UI[st.lang])st=sample('wedding',guess());
+if(!TH[st.style])st.style='jardin';
 const u=()=>UI[st.lang];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 
 /* invitation data, same format the invitation page reads */
 function b64(str){const by=new TextEncoder().encode(str);let bin='';by.forEach(x=>bin+=String.fromCharCode(x));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function code(){
- const d={l:st.lang,s:st.bless,t:st.top,a:st.n1,j:st.join,b:st.n2,i:st.line,d:st.date,h:st.hour,m:st.time,v:st.venue,r:st.addr,u:st.note,q:st.rsvp,w:st.wa,p:st.pal,x:st.music===false?0:1};
+function code(o){
+ const d={y:st.style,l:st.lang,s:st.bless,t:st.top,a:st.n1,j:st.join,b:st.n2,i:st.line,d:st.date,h:st.hour,m:st.time,v:st.venue,r:st.addr,u:st.note,q:st.rsvp,w:st.wa,p:st.pal,x:st.music===false?0:1};if(o)Object.assign(d,o);
  if(st.date&&st.hour){const[y,mo,da]=st.date.split('-').map(Number),[h,mi]=st.hour.split(':').map(Number);if(y&&mo&&da)d.e=new Date(y,mo-1,da,h||0,mi||0).getTime()}
  for(const k in d)if(d[k]===''||d[k]==null)delete d[k];
  return b64(JSON.stringify(d));
@@ -279,15 +293,20 @@ function words(){
  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
  ['brand','brand2'].forEach(k=>set('t-'+k,t[k]));
  set('play',t.play);set('t-live',t.live);set('t-s1',t.s1);set('t-s2',t.s2);set('t-s3',t.s3);
- ['h1','l1','occ','col','h2','l2','g1','g2','g3','g4','g5','h3','l3','nowa'].forEach(k=>set('t-'+k,t[k]));
+ ['h1','l1','occ','sty','col','h2','l2','g1','g2','g3','g4','g5','h3','l3','nowa'].forEach(k=>set('t-'+k,t[k]));
  FIELDS.forEach(f=>set('l-'+f,t[f]));set('l-music',t.music);
  set('n1',t.next);set('n2',t.next);set('b2',t.back);set('b3',t.edit);set('reset',t.reset);set('cp',t.cp);set('wa',t.wa2);set('op',t.op);set('ov-x',t.close);
  $('kinds').innerHTML=Object.keys(t.kinds).map(k=>`<button type="button" class="chip" data-k="${k}">${t.kinds[k]}</button>`).join('');
- $('pals').innerHTML=PALS.map((p,i)=>`<button type="button" class="pal" data-p="${i}"><div class="mini" data-n="${i===2?'':'&'}" style="background:${p.bg};--g:${p.g};--t:${p.t}"></div><span>${t.pals[i]}</span></button>`).join('');
+ $('styles').innerHTML=IDS.map(id=>`<button type="button" class="sty" data-y="${id}"><div class="th"></div><span>${TH[id].name[st.lang]}</span></button>`).join('');
+ pals();thumbs();
  $('what').innerHTML=t.what.map(w=>`<li>${w}</li>`).join('');
  marks();
 }
+function pals(){const t=TH[st.style];$('pals').innerHTML=t.ways.map((w,i)=>`<button type="button" class="pal" data-p="${i}"><i style="background:linear-gradient(135deg,${w.band||w.bg} 0 50%,${w.a} 50% 66%,${w.t} 66%)"></i><span>${w.n[st.lang]}</span></button>`).join('');marks()}
+let tht;function thumbs(){clearTimeout(tht);tht=setTimeout(()=>{document.querySelectorAll('.sty').forEach(b=>{const th=b.querySelector('.th');th.innerHTML='';const f=document.createElement('iframe');f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.loading='lazy';f.src='invite.html?export&i='+code({y:b.dataset.y,p:b.dataset.y===st.style?st.pal:0});th.appendChild(f);f.style.transform=`scale(${th.clientWidth/480})`})},250)}
+new ResizeObserver(()=>document.querySelectorAll('.sty .th').forEach(th=>{const f=th.querySelector('iframe');if(f)f.style.transform=`scale(${th.clientWidth/480})`})).observe(document.body);
 function marks(){
+ document.querySelectorAll('[data-y]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===st.style));
  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.lang));
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.kind));
  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===st.pal));
@@ -299,10 +318,11 @@ function share(){const l=link();$('link-out').value=l;$('op').href=l;$('wa').hre
 
 /* events */
 $('langs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||b.dataset.l===st.lang)return;
- st={...sample(st.kind,b.dataset.l),pal:st.pal,date:st.date,hour:st.hour,wa:st.wa,music:st.music,step:st.step};words();fill();refresh()});
+ st={...sample(st.kind,b.dataset.l),style:st.style,pal:st.pal,date:st.date,hour:st.hour,wa:st.wa,music:st.music,step:st.step};words();fill();refresh()});
 $('kinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;
- st={...sample(b.dataset.k,st.lang),pal:st.pal,wa:st.wa,music:st.music,step:st.step};fill();marks();refresh()});
-$('pals').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;st.pal=+b.dataset.p;marks();refresh()});
+ st={...sample(b.dataset.k,st.lang),style:st.style,pal:st.pal,wa:st.wa,music:st.music,step:st.step};fill();marks();refresh();thumbs()});
+$('pals').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;st.pal=+b.dataset.p;marks();refresh();thumbs()});
+$('styles').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b||b.dataset.y===st.style)return;st.style=b.dataset.y;st.pal=0;pals();refresh()});
 $('form').addEventListener('input',e=>{const f=e.target.id.slice(2);
  if(f==='music'){st.music=e.target.checked;refresh();return}
  if(!FIELDS.includes(f))return;st[f]=e.target.value;
@@ -311,7 +331,7 @@ $('form').addEventListener('input',e=>{const f=e.target.id.slice(2);
 $('form').addEventListener('submit',e=>e.preventDefault());
 document.querySelector('.steps').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)go(+b.dataset.s)});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
-$('reset').addEventListener('click',()=>{st=sample(st.kind,st.lang);fill();marks();refresh();go(1)});
+$('reset').addEventListener('click',()=>{st={...sample(st.kind,st.lang),style:st.style,pal:st.pal};fill();marks();refresh();go(1)});
 $('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('link-out').value);$('msg').textContent=u().copied}catch(e){$('link-out').select()}});
 $('play').addEventListener('click',()=>{$('ov-f').src='invite.html?open&i='+code();$('ov').classList.add('on');$('ov-x').focus()});
 function closeOv(){$('ov').classList.remove('on');$('ov-f').src='about:blank'}
